@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COBA ULANGAN — Matematika & PPKn</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#687386;--line:#e5e9f1;--blue:#315efb;--blue2:#eaf0ff;--green:#16834a;--red:#c33b45;--shadow:0 12px 35px rgba(22,35,65,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#111a2e;color:white;padding:24px 18px 30px} .wrap{max-width:980px;margin:auto}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border-radius:14px;background:#315efb;display:grid;place-items:center;font-weight:900;font-size:19px}
+h1{font-size:clamp(23px,4vw,34px);line-height:1.1;margin:0}header p{color:#bdc7dc;margin:8px 0 0}
+main{max-width:980px;margin:-15px auto 50px;padding:0 16px}
+.panel,.quiz,.result{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.panel{padding:20px;margin-bottom:18px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--blue);text-transform:uppercase}
+h2{margin:4px 0 8px;font-size:22px}.muted{color:var(--muted)}
+.subjects{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.subject{border:1px solid var(--line);background:#fff;border-radius:15px;padding:16px;text-align:left;cursor:pointer;transition:.15s;color:var(--ink)}
+.subject:hover,.subject.active{border-color:var(--blue);background:var(--blue2)}.subject strong{display:block;font-size:17px}.subject small{color:var(--muted)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+button{font:inherit;border:0;border-radius:12px;padding:12px 17px;font-weight:750;cursor:pointer}
+.primary{background:var(--blue);color:#fff}.secondary{background:#edf0f6;color:#26334a}.danger{background:#fff0f0;color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.quiz{padding:20px}.quiztop{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{border-radius:999px;background:var(--blue2);color:var(--blue);padding:5px 10px;font-size:12px;font-weight:800}
+.progress{height:8px;background:#edf0f6;border-radius:99px;overflow:hidden;margin:14px 0 22px}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
+.qnum{font-size:13px;color:var(--muted);font-weight:750}.question{font-size:19px;font-weight:800;margin:7px 0 17px}
+.options{display:grid;gap:10px}.option{display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid var(--line);border-radius:13px;cursor:pointer;background:#fff}
+.option:hover{border-color:#9aafff}.option.selected{border-color:var(--blue);background:var(--blue2)}
+.letter{width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:#eef1f7;display:grid;place-items:center;font-weight:800;font-size:13px}
+.option.selected .letter{background:var(--blue);color:#fff}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.result{padding:22px;margin-top:18px}.score{font-size:48px;font-weight:900;color:var(--green);line-height:1.1}
+.review{padding:12px 0;border-bottom:1px solid var(--line)}.correct{color:var(--green);font-weight:750}.wrong{color:var(--red);font-weight:750}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:600px){.subjects{grid-template-columns:1fr}.panel,.quiz{padding:16px}.question{font-size:17px}.nav button{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><div class="logo">CU</div><div><h1>COBA ULANGAN</h1><p>Latihan ujian Matematika & Pendidikan Pancasila kelas 9</p></div></div>
+</div></header>
+<main>
+ <section class="panel" id="setup">
+  <div class="eyebrow">Pilih mata pelajaran</div><h2>Siap menguji kemampuanmu?</h2>
+  <div class="muted">Pilih pelajaran, lalu kerjakan soal satu per satu. Nilai akan dihitung otomatis setelah dikumpulkan.</div>
+  <div class="subjects">
+   <button class="subject active" data-subject="mtk"><strong>📐 Matematika</strong><small>Bab 1–3 • SPLDV, Bangun Ruang, Transformasi</small></button>
+   <button class="subject" data-subject="ppkn"><strong>🇮🇩 PPKn</strong><small>Bab 1–3 • Pancasila, Hak & Kewajiban, Berpendapat</small></button>
+  </div>
+  <div class="controls"><button class="primary" id="start">Mulai ulangan →</button><span class="muted" id="count">50 soal • Pilihan ganda</span></div>
+ </section>
+ <section class="quiz hidden" id="quiz">
+  <div class="quiztop"><span class="pill" id="subjectLabel">MATEMATIKA</span><span class="qnum" id="counter">Soal 1 dari 50</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="qnum" id="chapter">BAB 1</div><div class="question" id="question"></div>
+  <div class="options" id="options"></div>
+  <div class="nav"><button class="secondary" id="prev">← Sebelumnya</button><button class="primary" id="next">Berikutnya →</button></div>
+  <div class="controls"><button class="danger" id="finish">Kumpulkan jawaban</button><span class="muted" id="answered">0/50 dijawab</span></div>
+ </section>
+ <section class="result hidden" id="result"></section>
+</main>
+<footer>COBA ULANGAN • Latihan mandiri kelas 9 SMP</footer>
+<script>
+const mtk = [
+["BAB 1 — SPLDV","Bentuk umum persamaan linear dua variabel adalah ...",["ax + by = c","ax² + by = c","x + y + z = 0","ax² + by² = c"],0],
+["BAB 1 — SPLDV","Persamaan 2x + 3y = 12 memiliki ...",["Satu variabel","Dua variabel","Tiga variabel","Empat variabel"],1],
+["BAB 1 — SPLDV","Jika x + y = 10 dan x = 4, nilai y adalah ...",["4","5","6","7"],2],
+["BAB 1 — SPLDV","Jika 2x + y = 11 dan x = 3, nilai y adalah ...",["3","4","5","6"],2],
+["BAB 1 — SPLDV","Penyelesaian dari x + y = 7 dan x − y = 1 adalah ...",["x=3, y=4","x=4, y=3","x=5, y=2","x=2, y=5"],1],
+["BAB 1 — SPLDV","Metode menghilangkan salah satu variabel disebut ...",["Substitusi","Grafik","Eliminasi","Faktorisasi"],2],
+["BAB 1 — SPLDV","Jika x + y = 8 dan x = 5, maka y = ...",["2","3","4","5"],1],
+["BAB 1 — SPLDV","Diketahui 2x + y = 9 dan x + y = 6. Nilai x adalah ...",["2","3","4","5"],1],
+["BAB 1 — SPLDV","Diketahui x + y = 12 dan x − y = 4. Nilai x adalah ...",["6","7","8","9"],2],
+["BAB 1 — SPLDV","Diketahui 2x + 3y = 13 dan x + y = 5. Nilai y adalah ...",["2","3","4","5"],0],
+["BAB 1 — SPLDV","Harga 2 buku dan 1 pensil Rp11.000. Harga 1 buku dan 1 pensil Rp7.000. Harga 1 buku adalah ...",["Rp3.000","Rp4.000","Rp5.000","Rp6.000"],1],
+["BAB 1 — SPLDV","Jika 3x + 2y = 16 dan x = 2, nilai y adalah ...",["3","4","5","6"],1],
+["BAB 1 — SPLDV","Pasangan penyelesaian x + y = 9 dan x = 6 adalah ...",["(6, 2)","(6, 3)","(3, 6)","(9, 6)"],1],
+["BAB 1 — SPLDV","Metode substitusi dilakukan dengan cara ...",["Menggambar bangun","Mengganti variabel dengan bentuk yang setara","Mengalikan semua angka","Menghapus kedua persamaan"],1],
+["BAB 1 — SPLDV","Jika 2x + 2y = 20, maka x + y = ...",["5","10","15","20"],1],
+["BAB 1 — SPLDV","Diketahui x + 2y = 10 dan x = 4. Nilai y adalah ...",["2","3","4","5"],1],
+["BAB 1 — SPLDV","Harga 2 pensil dan 1 penghapus Rp5.000. Harga 1 pensil dan 1 penghapus Rp3.000. Harga 1 pensil adalah ...",["Rp1.000","Rp2.000","Rp3.000","Rp4.000"],1],
+["BAB 2 — BANGUN RUANG","Bangun ruang yang memiliki 6 sisi berbentuk persegi sama besar adalah ...",["Balok","Kubus","Tabung","Kerucut"],1],
+["BAB 2 — BANGUN RUANG","Jumlah rusuk pada kubus adalah ...",["8","10","12","14"],2],
+["BAB 2 — BANGUN RUANG","Jumlah titik sudut pada balok adalah ...",["6","8","10","12"],1],
+["BAB 2 — BANGUN RUANG","Rumus volume kubus adalah ...",["s × s","s × s × s","4 × s","6 × s²"],1],
+["BAB 2 — BANGUN RUANG","Jika panjang rusuk kubus 4 cm, volumenya adalah ...",["16 cm³","32 cm³","48 cm³","64 cm³"],3],
+["BAB 2 — BANGUN RUANG","Rumus volume balok adalah ...",["p × l × t","p + l + t","2 × p × l","p × t"],0],
+["BAB 2 — BANGUN RUANG","Balok panjang 5 cm, lebar 3 cm, tinggi 4 cm. Volumenya ...",["40 cm³","50 cm³","60 cm³","70 cm³"],2],
+["BAB 2 — BANGUN RUANG","Rumus luas permukaan kubus adalah ...",["4s²","5s²","6s²","8s²"],2],
+["BAB 2 — BANGUN RUANG","Bangun dengan dua sisi lingkaran dan satu sisi lengkung adalah ...",["Kerucut","Tabung","Bola","Kubus"],1],
+["BAB 2 — BANGUN RUANG","Rumus volume tabung adalah ...",["πr²t","2πrt","πr²","⅓πr²t"],0],
+["BAB 2 — BANGUN RUANG","Tabung berjari-jari 7 cm dan tinggi 10 cm. Jika π=22/7, volumenya ...",["1.320 cm³","1.440 cm³","1.540 cm³","1.640 cm³"],2],
+["BAB 2 — BANGUN RUANG","Rumus volume kerucut adalah ...",["πr²t","⅓πr²t","2πr²","4πr²"],1],
+["BAB 2 — BANGUN RUANG","Bangun ruang yang tidak memiliki rusuk dan titik sudut adalah ...",["Kubus","Balok","Kerucut","Bola"],3],
+["BAB 2 — BANGUN RUANG","Rumus volume bola adalah ...",["πr²t","⅓πr²t","⁴⁄₃πr³","2πr"],2],
+["BAB 2 — BANGUN RUANG","Jika jari-jari lingkaran 7 cm, diameternya adalah ...",["7 cm","14 cm","21 cm","28 cm"],1],
+["BAB 2 — BANGUN RUANG","Luas lingkaran berjari-jari 7 cm (π=22/7) adalah ...",["144 cm²","154 cm²","164 cm²","174 cm²"],1],
+["BAB 2 — BANGUN RUANG","Jaring-jaring kubus terdiri atas ...",["4 persegi","5 persegi","6 persegi","8 persegi"],2],
+["BAB 2 — BANGUN RUANG","Bangun dengan satu titik puncak dan alas lingkaran adalah ...",["Tabung","Bola","Kerucut","Balok"],2],
+["BAB 3 — TRANSFORMASI","Transformasi geometri adalah perubahan ...",["Bentuk tulisan","Posisi atau ukuran objek","Warna benda saja","Jenis bilangan"],1],
+["BAB 3 — TRANSFORMASI","Translasi disebut juga ...",["Pencerminan","Pergeseran","Perputaran","Perbesaran"],1],
+["BAB 3 — TRANSFORMASI","Titik A(2,3) ditranslasikan oleh (3,2). Bayangannya ...",["(5,5)","(1,1)","(6,5)","(5,1)"],0],
+["BAB 3 — TRANSFORMASI","Titik B(4,2) ditranslasikan oleh (−2,3). Bayangannya ...",["(6,5)","(2,5)","(2,−1)","(−2,5)"],1],
+["BAB 3 — TRANSFORMASI","Pencerminan terhadap sumbu X mengubah (x,y) menjadi ...",["(−x,y)","(x,−y)","(−x,−y)","(y,x)"],1],
+["BAB 3 — TRANSFORMASI","Pencerminan terhadap sumbu Y mengubah (x,y) menjadi ...",["(−x,y)","(x,−y)","(y,x)","(−x,−y)"],0],
+["BAB 3 — TRANSFORMASI","Bayangan titik (3,4) terhadap sumbu X adalah ...",["(−3,4)","(3,−4)","(−3,−4)","(4,3)"],1],
+["BAB 3 — TRANSFORMASI","Bayangan titik (2,5) terhadap sumbu Y adalah ...",["(2,−5)","(−2,5)","(−2,−5)","(5,2)"],1],
+["BAB 3 — TRANSFORMASI","Rotasi disebut juga ...",["Pergeseran","Pencerminan","Perputaran","Perubahan ukuran"],2],
+["BAB 3 — TRANSFORMASI","Rotasi 90° berlawanan arah jarum jam terhadap O(0,0) mengubah (x,y) menjadi ...",["(y,−x)","(−y,x)","(−x,−y)","(x,−y)"],1],
+["BAB 3 — TRANSFORMASI","Titik (2,3) dirotasikan 180° terhadap O(0,0). Bayangannya ...",["(2,−3)","(−2,3)","(−2,−3)","(3,2)"],2],
+["BAB 3 — TRANSFORMASI","Dilatasi adalah transformasi yang mengubah ...",["Warna","Ukuran","Jenis bangun","Nama bangun"],1],
+["BAB 3 — TRANSFORMASI","Faktor skala dilatasi 2 berpusat O(0,0). Titik (3,4) menjadi ...",["(3,8)","(6,8)","(5,6)","(1,2)"],1],
+["BAB 3 — TRANSFORMASI","Dua bangun yang memiliki bentuk dan ukuran sama disebut ...",["Sebangun","Kongruen","Berbeda","Tidak beraturan"],1],
+["BAB 3 — TRANSFORMASI","Faktor skala dilatasi ½ berpusat O(0,0). Titik (6,4) menjadi ...",["(12,8)","(6,2)","(3,2)","(3,4)"],2]
+];
+const ppkn = [
+["BAB 1 — PANCASILA & NKRI","Pancasila berkedudukan sebagai ...",["Dasar negara","Lagu kebangsaan","Bahasa negara","Lambang negara"],0],
+["BAB 1 — PANCASILA & NKRI","Pancasila disahkan sebagai dasar negara pada tanggal ...",["17 Agustus 1945","18 Agustus 1945","1 Juni 1945","20 Mei 1908"],1],
+["BAB 1 — PANCASILA & NKRI","Pancasila tercantum dalam Pembukaan UUD 1945 alinea ...",["Pertama","Kedua","Ketiga","Keempat"],3],
+["BAB 1 — PANCASILA & NKRI","Arti Bhinneka Tunggal Ika adalah ...",["Bersatu kita teguh","Berbeda-beda tetapi tetap satu","Bersama membangun bangsa","Satu bangsa satu budaya"],1],
+["BAB 1 — PANCASILA & NKRI","Lambang sila ketiga Pancasila adalah ...",["Bintang","Rantai","Pohon beringin","Padi dan kapas"],2],
+["BAB 1 — PANCASILA & NKRI","NKRI merupakan bentuk ...",["Kerajaan","Negara kesatuan","Negara serikat","Negara persemakmuran"],1],
+["BAB 1 — PANCASILA & NKRI","Pancasila sebagai pandangan hidup berarti ...",["Pedoman kehidupan sehari-hari","Alat kekuasaan","Aturan perdagangan","Simbol pemerintahan"],0],
+["BAB 1 — PANCASILA & NKRI","Bunyi sila kedua adalah ...",["Persatuan Indonesia","Keadilan sosial bagi seluruh rakyat Indonesia","Kemanusiaan yang adil dan beradab","Ketuhanan Yang Maha Esa"],2],
+["BAB 1 — PANCASILA & NKRI","Contoh pengamalan sila pertama adalah ...",["Menghormati orang yang beribadah","Memaksakan agama","Menghina kepercayaan lain","Mengganggu teman"],0],
+["BAB 1 — PANCASILA & NKRI","Contoh pengamalan sila kedua adalah ...",["Bersikap adil kepada sesama","Memaksakan kehendak","Membeda-bedakan teman","Tidak peduli orang lain"],0],
+["BAB 1 — PANCASILA & NKRI","Contoh pengamalan sila ketiga adalah ...",["Menjaga persatuan","Bertengkar","Mementingkan diri sendiri","Menghina budaya lain"],0],
+["BAB 1 — PANCASILA & NKRI","Sila keempat Pancasila mengandung nilai ...",["Musyawarah","Persaingan","Permusuhan","Kekuasaan"],0],
+["BAB 1 — PANCASILA & NKRI","Keputusan bersama sebaiknya diambil melalui ...",["Musyawarah","Paksaan","Ancaman","Pertengkaran"],0],
+["BAB 1 — PANCASILA & NKRI","Sila kelima mengajarkan kita untuk ...",["Bersikap adil","Bersikap sombong","Mengutamakan kelompok sendiri","Melanggar hak orang lain"],0],
+["BAB 1 — PANCASILA & NKRI","Keberagaman suku dan budaya Indonesia harus ...",["Dihilangkan","Dihargai","Dipertentangkan","Diabaikan"],1],
+["BAB 1 — PANCASILA & NKRI","Salah satu faktor penyebab keberagaman Indonesia adalah ...",["Perbedaan kondisi geografis","Kesamaan pekerjaan","Kesamaan bahasa daerah","Kesamaan adat"],0],
+["BAB 1 — PANCASILA & NKRI","Hubungan Pancasila dengan UUD 1945 adalah ...",["Pancasila menjadi dasar dan sumber nilai UUD 1945","Keduanya tidak berkaitan","UUD menggantikan Pancasila","Pancasila berdasarkan peraturan daerah"],0],
+["BAB 2 — HAK & KEWAJIBAN","Hak adalah ...",["Sesuatu yang harus diterima atau diperoleh","Sesuatu yang harus dihukum","Larangan masyarakat","Kegiatan yang dilarang"],0],
+["BAB 2 — HAK & KEWAJIBAN","Kewajiban adalah ...",["Sesuatu yang harus dilaksanakan","Sesuatu yang boleh dilupakan","Sesuatu yang selalu diterima","Hadiah orang lain"],0],
+["BAB 2 — HAK & KEWAJIBAN","Contoh hak siswa di sekolah adalah ...",["Mendapatkan pendidikan","Menaati tata tertib","Menjaga kebersihan","Mengerjakan tugas"],0],
+["BAB 2 — HAK & KEWAJIBAN","Contoh kewajiban siswa di sekolah adalah ...",["Mendapat nilai","Memperoleh pelajaran","Mematuhi peraturan sekolah","Menggunakan perpustakaan"],2],
+["BAB 2 — HAK & KEWAJIBAN","Hak dan kewajiban harus dilaksanakan secara ...",["Seimbang","Terpaksa","Tidak teratur","Sepihak"],0],
+["BAB 2 — HAK & KEWAJIBAN","Pasal UUD 1945 yang mengatur hak mendapatkan pendidikan adalah ...",["Pasal 27","Pasal 28","Pasal 31","Pasal 34"],2],
+["BAB 2 — HAK & KEWAJIBAN","Setiap warga negara memiliki kedudukan yang sama di hadapan ...",["Hukum","Teman","Keluarga","Sekolah"],0],
+["BAB 2 — HAK & KEWAJIBAN","Contoh kewajiban warga negara terhadap negara adalah ...",["Menaati hukum","Melanggar aturan","Merusak fasilitas","Menghindari tanggung jawab"],0],
+["BAB 2 — HAK & KEWAJIBAN","Membayar pajak merupakan salah satu bentuk ...",["Hak warga negara","Kewajiban warga negara","Kebebasan warga negara","Hadiah warga negara"],1],
+["BAB 2 — HAK & KEWAJIBAN","Jika hak dan kewajiban tidak seimbang dapat terjadi ...",["Ketidakadilan","Keharmonisan","Persatuan","Keteraturan"],0],
+["BAB 2 — HAK & KEWAJIBAN","Contoh hak anak di rumah adalah ...",["Mendapat kasih sayang","Membersihkan rumah","Membantu orang tua","Mematuhi nasihat"],0],
+["BAB 2 — HAK & KEWAJIBAN","Contoh kewajiban anak di rumah adalah ...",["Mendapat perlindungan","Mendapat makanan","Membantu orang tua","Mendapat kasih sayang"],2],
+["BAB 2 — HAK & KEWAJIBAN","Menghormati hak orang lain merupakan bentuk sikap ...",["Tanggung jawab","Egois","Sombong","Tidak peduli"],0],
+["BAB 2 — HAK & KEWAJIBAN","Pasal 27 ayat (1) UUD 1945 mengatur ...",["Persamaan kedudukan dalam hukum dan pemerintahan","Hak pendidikan","Kebebasan beragama","Pertahanan negara"],0],
+["BAB 2 — HAK & KEWAJIBAN","Kewajiban menjaga lingkungan dapat dilakukan dengan ...",["Membuang sampah pada tempatnya","Mencemari sungai","Menebang pohon sembarangan","Merusak taman"],0],
+["BAB 2 — HAK & KEWAJIBAN","Contoh hak warga negara dalam hukum adalah ...",["Mendapat perlakuan sama di hadapan hukum","Bebas melanggar hukum","Menghindari aturan","Menghakimi orang lain"],0],
+["BAB 2 — HAK & KEWAJIBAN","Kewajiban warga negara yang baik adalah ...",["Menaati peraturan","Mengabaikan hukum","Merusak fasilitas umum","Mengganggu ketertiban"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Kemerdekaan berpendapat adalah hak untuk ...",["Menyampaikan pikiran dan pendapat","Menghina orang lain","Menyebarkan fitnah","Memaksakan kehendak"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Kemerdekaan mengemukakan pendapat dijamin UUD 1945 Pasal ...",["27 ayat (1)","28E ayat (3)","31 ayat (1)","33 ayat (1)"],1],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Salah satu contoh menyampaikan pendapat adalah ...",["Diskusi","Mengancam","Merusak","Memukul"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Dalam menyampaikan pendapat kita harus memperhatikan ...",["Etika dan tanggung jawab","Kepentingan pribadi saja","Kekerasan","Ancaman"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Keterbukaan informasi publik memberi kesempatan masyarakat untuk ...",["Mengakses informasi publik sesuai ketentuan","Mengambil data pribadi orang lain","Menyebarkan rahasia pribadi","Mengubah informasi"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Sebelum menyebarkan berita di media sosial, kita harus ...",["Memeriksa kebenaran berita","Langsung membagikan","Mengubah isi berita","Menambahkan kabar palsu"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Berita bohong yang disebarkan melalui internet disebut ...",["Fakta","Hoaks","Opini","Dokumentasi"],1],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Contoh penggunaan media sosial yang baik adalah ...",["Menyampaikan pendapat dengan sopan","Menghina orang lain","Menyebarkan fitnah","Mengancam pengguna lain"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Tujuan kebebasan berpendapat adalah ...",["Menyampaikan aspirasi","Menciptakan permusuhan","Menghilangkan aturan","Membatasi komunikasi"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Ketika pendapat kita ditolak dalam musyawarah, sebaiknya ...",["Menerima keputusan bersama","Marah kepada peserta","Meninggalkan kelompok","Memaksakan pendapat"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Penyampaian pendapat di muka umum harus dilakukan secara ...",["Bertanggung jawab dan tertib","Anarkis","Sembarangan","Dengan ancaman"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Informasi yang berkaitan dengan data pribadi seseorang harus ...",["Dijaga kerahasiaannya","Disebarluaskan","Dijual bebas","Diumumkan tanpa izin"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Salah satu manfaat keterbukaan informasi adalah ...",["Meningkatkan transparansi","Meningkatkan kebohongan","Mengurangi pengetahuan","Menciptakan konflik"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Kritik yang baik seharusnya disampaikan dengan ...",["Sopan dan disertai alasan","Kata-kata kasar","Ancaman","Hinaan"],0],
+["BAB 3 — KEMERDEKAAN BERPENDAPAT","Sikap yang tepat ketika berbeda pendapat adalah ...",["Menghargai pendapat orang lain","Memaksakan pendapat sendiri","Menghina orang lain","Memutus hubungan"],0]
+];
+let selected="mtk", bank=mtk, index=0, answers={};
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".subject").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".subject").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active"); selected=btn.dataset.subject;
+ $("count").textContent="50 soal • Pilihan ganda";
+}));
+$("start").addEventListener("click",()=>{
+ bank=selected==="mtk"?mtk:ppkn; index=0; answers={};
+ $("setup").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");
+ $("subjectLabel").textContent=selected==="mtk"?"MATEMATIKA":"PPKn";
+ render();
+});
+function render(){
+ const q=bank[index]; $("counter").textContent=`Soal ${index+1} dari ${bank.length}`;
+ $("chapter").textContent=q[0];$("question").textContent=q[1];
+ $("bar").style.width=((index+1)/bank.length*100)+"%";
+ $("options").innerHTML="";
+ q[2].forEach((op,j)=>{
+  const el=document.createElement("div");el.className="option"+(answers[index]===j?" selected":"");
+  el.innerHTML=`<span class="letter">${"ABCD"[j]}</span><span></span>`;el.lastChild.textContent=op;
+  el.addEventListener("click",()=>{answers[index]=j;render();});$("options").appendChild(el);
+ });
+ $("prev").disabled=index===0;$("next").textContent=index===bank.length-1?"Ke hasil →":"Berikutnya →";
+ $("answered").textContent=Object.keys(answers).length+"/"+bank.length+" dijawab";
+}
+$("prev").onclick=()=>{if(index>0){index--;render();}};
+$("next").onclick=()=>{if(index<bank.length-1){index++;render();}else finish();};
+$("finish").onclick=()=>{if(confirm("Kumpulkan jawaban sekarang?"))finish();};
+function finish(){
+ const score=bank.reduce((n,q,i)=>n+(answers[i]===q[3]?1:0),0);
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+ const pct=Math.round(score/bank.length*100);
+ $("result").innerHTML=`<div class="eyebrow">Hasil ulangan</div><h2>${selected==="mtk"?"Matematika":"PPKn"}</h2><div class="score">${pct}</div><p class="muted">Nilai kamu • ${score} benar dari ${bank.length} soal • ${bank.length-score} salah/kosong</p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Pembahasan jawaban</h3><div id="reviews"></div><div class="controls"><button class="primary" id="again">Ulangi pelajaran ini</button><button class="secondary" id="home">Pilih pelajaran lain</button></div>`;
+ const list=$("reviews");
+ bank.forEach((q,i)=>{
+  const ok=answers[i]===q[3];const d=document.createElement("div");d.className="review";
+  const p=document.createElement("p");p.textContent=`${i+1}. ${q[1]}`;d.appendChild(p);
+  const s=document.createElement("div");s.className=ok?"correct":"wrong";s.textContent=(ok?"Benar":"Jawaban benar")+`: ${"ABCD"[q[3]]}. ${q[2][q[3]]}`;d.appendChild(s);
+  if(answers[i]!==undefined&&!ok){const u=document.createElement("small");u.className="muted";u.textContent=`Jawaban kamu: ${"ABCD"[answers[i]]}. ${q[2][answers[i]]}`;d.appendChild(u);}
+  list.appendChild(d);
+ });
+ $("again").onclick=()=>{index=0;answers={};$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render();};
+ $("home").onclick=()=>{$("result").classList.add("hidden");$("setup").classList.remove("hidden");};
+}
+</script>
+</body></html>
